@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MomFlix — Happy Birthday!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --red:#E50914;
+    --dark:#141414;
+    --darker:#0a0a0a;
+    --card-w:185px;
+    --card-h:104px;
+  }
+  body{background:#000;color:#fff;font-family:'Barlow',sans-serif;overflow-x:hidden;}
+
+  /* ── INTRO SCREEN ── */
+  #intro{
+    position:fixed;inset:0;z-index:9999;background:#000;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+  }
+  #intro.fade-out{
+    animation:introFade 0.8s ease-in-out forwards;
+    animation-delay:0.1s;
+  }
+  @keyframes introFade{
+    0%{opacity:1;}
+    100%{opacity:0;pointer-events:none;}
+  }
+
+  /* The N logo */
+  .n-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  .n-svg{width:120px;height:auto;filter:drop-shadow(0 0 40px rgba(229,9,20,0.0));}
+  .n-svg.glow{animation:nGlow 0.4s ease-out forwards;}
+  @keyframes nGlow{
+    0%{filter:drop-shadow(0 0 0px rgba(229,9,20,0));}
+    50%{filter:drop-shadow(0 0 60px rgba(229,9,20,0.9)) drop-shadow(0 0 120px rgba(229,9,20,0.5));}
+    100%{filter:drop-shadow(0 0 20px rgba(229,9,20,0.4));}
+  }
+
+  /* The ribbon / stripe that sweeps */
+  .n-ribbon{
+    position:absolute;left:0;top:0;right:0;bottom:0;
+    background:linear-gradient(105deg,transparent 0%,rgba(229,9,20,0.15) 45%,rgba(255,80,80,0.35) 50%,rgba(229,9,20,0.15) 55%,transparent 100%);
+    transform:translateX(-200%);
+    border-radius:4px;
+    pointer-events:none;
+  }
+  .n-ribbon.sweep{animation:ribbonSweep 0.7s ease-in-out forwards;}
+  @keyframes ribbonSweep{
+    0%{transform:translateX(-200%);}
+    100%{transform:translateX(200%);}
+  }
+
+  /* Tagline under N */
+  .intro-tagline{
+    font-family:'Bebas Neue',cursive;
+    font-size:1.1rem;
+    letter-spacing:8px;
+    color:rgba(255,255,255,0);
+    margin-top:24px;
+    text-align:center;
+    animation:taglineIn 0.6s ease-out 1.6s forwards;
+  }
+  @keyframes taglineIn{
+    0%{color:rgba(255,255,255,0);letter-spacing:16px;}
+    100%{color:rgba(255,255,255,0.7);letter-spacing:8px;}
+  }
+
+  /* Red line that grows under tagline */
+  .intro-line{
+    width:0;height:2px;background:var(--red);
+    margin-top:10px;
+    animation:lineGrow 0.5s ease-out 1.9s forwards;
+  }
+  @keyframes lineGrow{
+    0%{width:0;}
+    100%{width:180px;}
+  }
+
+  /* skip button */
+  .intro-skip{
+    position:fixed;bottom:32px;right:40px;
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.3);
+    color:rgba(255,255,255,0.7);
+    font-family:'Barlow',sans-serif;
+    font-size:13px;padding:8px 20px;
+    border-radius:3px;cursor:pointer;
+    transition:all .2s;
+    z-index:10000;
+    opacity:0;
+    animation:skipIn 0.4s ease 0.5s forwards;
+  }
+  @keyframes skipIn{to{opacity:1;}}
+  .intro-skip:hover{background:rgba(255,255,255,0.2);color:#fff;}
+
+  /* main content hidden until intro done */
+  #main-content{opacity:0;transition:opacity 0.8s ease;}
+  #main-content.visible{opacity:1;}
+  body.intro-done{background:var(--dark);}
+
+
+  /* ── NAVBAR ── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 60px;height:68px;display:flex;align-items:center;gap:32px;background:linear-gradient(to bottom,rgba(0,0,0,0.9),transparent);}
+  .nav-logo{font-family:'Bebas Neue',cursive;font-size:2.4rem;color:var(--red);letter-spacing:2px;cursor:default;}
+  .nav-links{display:flex;gap:20px;}
+  .nav-links a{color:#e5e5e5;text-decoration:none;font-size:14px;font-weight:400;transition:color .2s;}
+  .nav-links a:hover{color:#fff;}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:20px;}
+  .nav-search{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8;}
+  .nav-bell{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8;}
+  .nav-avatar{width:32px;height:32px;background:var(--red);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+
+  /* ── HERO ── */
+  .hero{position:relative;height:100vh;min-height:600px;display:flex;align-items:flex-end;padding-bottom:120px;}
+  .hero-bg{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 40%,rgba(20,20,20,.6) 70%,var(--dark) 100%),
+    linear-gradient(to right,rgba(20,20,20,.9) 0%,rgba(20,20,20,.5) 50%,transparent 100%);z-index:1;}
+  .hero-video-bg{position:absolute;inset:0;overflow:hidden;}
+  .hero-video-bg video{width:100%;height:100%;object-fit:cover;opacity:.6;}
+  .hero-video-bg .hero-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#1a0a0a 0%,#2d1515 30%,#1a2040 60%,#0d0d20 100%);display:flex;align-items:center;justify-content:center;}
+  .hero-placeholder-text{font-family:'Bebas Neue',cursive;font-size:8rem;color:rgba(229,9,20,0.15);letter-spacing:10px;text-align:center;}
+  .hero-content{position:relative;z-index:2;padding:0 60px;max-width:550px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;}
+  .hero-badge-icon{width:24px;height:24px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;font-family:'Bebas Neue',cursive;letter-spacing:1px;}
+  .hero-badge span{font-size:13px;font-weight:600;letter-spacing:2px;color:#e5e5e5;}
+  .hero-title{font-family:'Bebas Neue',cursive;font-size:5rem;line-height:1;margin-bottom:16px;text-shadow:2px 2px 8px rgba(0,0,0,.5);}
+  .hero-title .accent{color:var(--red);}
+  .hero-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;}
+  .hero-year{color:#46d369;font-weight:600;}
+  .hero-rating{border:1px solid rgba(255,255,255,.4);padding:1px 6px;font-size:11px;}
+  .hero-seasons{color:#e5e5e5;}
+  .hero-desc{font-size:15px;line-height:1.6;color:#e5e5e5;margin-bottom:24px;font-weight:300;}
+  .hero-buttons{display:flex;gap:12px;}
+  .btn-play{background:#fff;color:#000;border:none;padding:10px 28px;font-size:16px;font-weight:600;font-family:'Barlow',sans-serif;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s;}
+  .btn-play:hover{background:rgba(255,255,255,.8);}
+  .btn-info{background:rgba(109,109,110,.7);color:#fff;border:none;padding:10px 28px;font-size:16px;font-weight:600;font-family:'Barlow',sans-serif;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s;}
+  .btn-info:hover{background:rgba(109,109,110,.4);}
+
+  /* ── ROWS ── */
+  .rows{padding:0 0 80px;margin-top:-60px;position:relative;z-index:2;}
+  .row{margin-bottom:32px;}
+  .row-title{font-size:20px;font-weight:600;padding:0 60px;margin-bottom:14px;color:#e5e5e5;}
+  .row-title .special{color:#fff;font-size:22px;}
+  .row-title .heart{color:var(--red);}
+  .row-scroll{display:flex;gap:6px;padding:0 60px;overflow-x:auto;scrollbar-width:none;}
+  .row-scroll::-webkit-scrollbar{display:none;}
+
+  /* ── CARDS ── */
+  .card{flex-shrink:0;width:var(--card-w);border-radius:4px;overflow:hidden;cursor:pointer;position:relative;transition:transform .3s,box-shadow .3s;transform-origin:center center;}
+  .card:hover{transform:scale(1.08) translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.8);z-index:10;}
+  .card-thumb{width:100%;height:var(--card-h);object-fit:cover;display:block;}
+  .card-thumb-placeholder{width:100%;height:var(--card-h);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-align:center;padding:8px;line-height:1.3;}
+  .card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 60%);opacity:0;transition:opacity .3s;}
+  .card:hover .card-overlay{opacity:1;}
+  .card-info{position:absolute;bottom:0;left:0;right:0;padding:10px;opacity:0;transition:opacity .3s;transform:translateY(4px);transition:opacity .3s,transform .3s;}
+  .card:hover .card-info{opacity:1;transform:translateY(0);}
+  .card-title{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;}
+  .card-actions{display:flex;gap:6px;align-items:center;}
+  .card-btn{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .card-match{color:#46d369;font-size:10px;font-weight:600;}
+
+  /* ── SPECIAL MEMORY CARDS ── */
+  .memory-card{flex-shrink:0;width:220px;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;transition:transform .3s,box-shadow .3s;border:2px solid rgba(229,9,20,.4);}
+  .memory-card:hover{transform:scale(1.06) translateY(-6px);box-shadow:0 16px 50px rgba(229,9,20,.3);z-index:10;border-color:var(--red);}
+  .memory-card-thumb{width:100%;height:124px;object-fit:cover;display:block;}
+  .memory-card-placeholder{width:100%;height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+  .memory-card-icon{font-size:28px;}
+  .memory-card-label{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);text-align:center;padding:0 8px;}
+  .memory-card-footer{padding:10px 12px;background:rgba(0,0,0,.6);}
+  .memory-card-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+  .memory-card-sub{font-size:11px;color:rgba(255,255,255,.5);}
+  .memory-card-upload{position:absolute;top:8px;right:8px;background:rgba(229,9,20,.9);border:none;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:3px;cursor:pointer;letter-spacing:.5px;}
+  .red-glow{box-shadow:0 0 0 2px var(--red);}
+
+  /* ── UPLOAD MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:#1a1a1a;border-radius:8px;width:520px;max-width:90vw;padding:32px;position:relative;border:1px solid rgba(255,255,255,.1);}
+  .modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;opacity:.7;}
+  .modal-close:hover{opacity:1;}
+  .modal-title{font-family:'Bebas Neue',cursive;font-size:1.8rem;margin-bottom:4px;color:#fff;}
+  .modal-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:24px;}
+  .upload-zone{border:2px dashed rgba(229,9,20,.5);border-radius:8px;padding:32px;text-align:center;background:rgba(229,9,20,.04);cursor:pointer;transition:all .2s;}
+  .upload-zone:hover,.upload-zone.dragover{border-color:var(--red);background:rgba(229,9,20,.08);}
+  .upload-zone-icon{font-size:40px;margin-bottom:12px;}
+  .upload-zone p{font-size:14px;color:rgba(255,255,255,.6);margin-bottom:8px;}
+  .upload-zone strong{color:#fff;}
+  .upload-zone input{display:none;}
+  .modal-preview{margin-top:20px;border-radius:6px;overflow:hidden;max-height:260px;display:none;}
+  .modal-preview video,.modal-preview img{width:100%;max-height:260px;object-fit:contain;background:#000;}
+  .modal-btn{width:100%;margin-top:20px;background:var(--red);color:#fff;border:none;padding:14px;font-size:16px;font-weight:700;font-family:'Barlow',sans-serif;border-radius:4px;cursor:pointer;transition:background .2s;letter-spacing:.5px;}
+  .modal-btn:hover{background:#b00712;}
+  .modal-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* ── VIDEO PLAYER ── */
+  .player-overlay{position:fixed;inset:0;background:#000;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .player-overlay.open{opacity:1;pointer-events:all;}
+  .player-video{width:100%;height:100%;object-fit:contain;max-height:100vh;}
+  .player-close{position:absolute;top:24px;right:24px;background:rgba(0,0,0,.6);border:none;color:#fff;font-size:24px;cursor:pointer;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:10;}
+  .player-title{position:absolute;top:24px;left:24px;font-family:'Bebas Neue',cursive;font-size:1.5rem;z-index:10;}
+  .player-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:rgba(255,255,255,.5);}
+  .player-empty-big{font-size:64px;}
+  .player-empty-text{font-size:18px;font-weight:300;}
+  .player-upload-btn{background:var(--red);color:#fff;border:none;padding:12px 32px;font-size:15px;font-weight:600;font-family:'Barlow',sans-serif;border-radius:4px;cursor:pointer;margin-top:8px;}
+
+  /* ── BIRTHDAY BANNER ── */
+  .bday-banner{background:linear-gradient(90deg,var(--red),#ff6b6b,var(--red));padding:12px 60px;text-align:center;font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:4px;color:#fff;animation:marquee 20s linear infinite;}
+  @keyframes marquee{0%{background-position:0 0;}100%{background-position:400px 0;}}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:32px;right:32px;background:#333;color:#fff;padding:12px 20px;border-radius:4px;font-size:14px;z-index:500;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  /* ── TOP 10 NUMBER ── */
+  .top10-num{position:absolute;bottom:-8px;left:-4px;font-family:'Bebas Neue',cursive;font-size:72px;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.2);z-index:0;}
+  .card{z-index:1;}
+</style>
+</head>
+<body>
+
+<!-- ── INTRO SCREEN ── -->
+<div id="intro">
+  <div class="n-wrap">
+    <!-- MOMFLIX M logo as pure SVG -->
+    <svg class="n-svg" id="n-logo" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Left bar -->
+      <rect x="0" y="0" width="28" height="190" fill="#E50914" rx="2"
+        style="transform-origin:14px 0;animation:barReveal 0.4s ease-out 0.2s both;">
+      </rect>
+      <!-- Right bar -->
+      <rect x="122" y="0" width="28" height="190" fill="#E50914" rx="2"
+        style="transform-origin:136px 0;animation:barReveal 0.4s ease-out 0.55s both;">
+      </rect>
+      <!-- Left diagonal (down-right) -->
+      <path d="M0 0 L28 0 L75 88 L61 88 Z" fill="#E50914"
+        style="animation:diagReveal 0.4s ease-out 0.3s both;">
+      </path>
+      <path d="M0 0 L28 0 L75 88 L61 88 Z" fill="rgba(0,0,0,0.18)"
+        style="animation:diagReveal 0.4s ease-out 0.3s both;">
+      </path>
+      <!-- Right diagonal (down-left) -->
+      <path d="M150 0 L122 0 L75 88 L89 88 Z" fill="#E50914"
+        style="animation:diagReveal 0.4s ease-out 0.45s both;">
+      </path>
+    </svg>
+    <div class="n-ribbon" id="n-ribbon"></div>
+  </div>
+  <div class="intro-tagline">A MOMFLIX ORIGINAL</div>
+  <div class="intro-line"></div>
+  <button class="intro-skip" onclick="skipIntro()">Skip Intro ▶</button>
+</div>
+
+<style>
+  @keyframes barReveal{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+  @keyframes diagReveal{from{opacity:0;transform:skewX(-2deg);}to{opacity:1;transform:skewX(0);}}
+</style>
+
+<!-- ── MAIN CONTENT (hidden until intro done) ── -->
+<div id="main-content">
+
+<!-- Birthday Banner -->
+<div class="bday-banner">🎂 &nbsp; HAPPY BIRTHDAY MOM — A LIFETIME OF LOVE, CAPTURED JUST FOR YOU &nbsp; 🎂 &nbsp; HAPPY BIRTHDAY MOM — A LIFETIME OF LOVE, CAPTURED JUST FOR YOU &nbsp; 🎂</div>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-logo">MomFlix</div>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Our Story</a>
+    <a href="#">Memories</a>
+    <a href="#">Favourites</a>
+    <a href="#">Watch Again</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-search">🔍</button>
+    <button class="nav-bell">🔔</button>
+    <div class="nav-avatar">MOM</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-video-bg">
+    <div class="hero-placeholder">
+      <div class="hero-placeholder-text">US</div>
+    </div>
+  </div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-icon">N</div>
+      <span>ORIGINAL SERIES</span>
+    </div>
+    <h1 class="hero-title">A Story Called<br><span class="accent">Us</span></h1>
+    <div class="hero-meta">
+      <span class="hero-year">Your Birthday Edition</span>
+      <span class="hero-rating">ALL AGES</span>
+      <span class="hero-seasons">5 Chapters</span>
+    </div>
+    <p class="hero-desc">From your arms as a newborn, to the person I am today — every chapter written with love. This is our story, Mom. Happy Birthday. 🎂</p>
+    <div class="hero-buttons">
+      <button class="btn-play" onclick="openPlayer('featured')">▶ Play</button>
+      <button class="btn-info" onclick="openUploadModal('featured')">ℹ Upload Our Video</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rows -->
+<div class="rows">
+
+  <!-- OUR STORY ROW -->
+  <div class="row">
+    <div class="row-title special">❤️ Our Story — Upload Your Videos Here</div>
+    <div class="row-scroll" id="memory-row">
+
+      <div class="memory-card" id="mem-infant" onclick="openPlayer('infant')">
+        <div class="memory-card-placeholder" style="background:linear-gradient(135deg,#2d1b00,#5c3400);" id="mem-infant-thumb">
+          <div class="memory-card-icon">👶</div>
+          <div class="memory-card-label">Tap to add your video</div>
+        </div>
+        <button class="memory-card-upload" onclick="event.stopPropagation();openUploadModal('infant')">+ ADD</button>
+        <div class="memory-card-footer">
+          <div class="memory-card-title">Chapter 1: Infant</div>
+          <div class="memory-card-sub">Your very first days</div>
+        </div>
+      </div>
+
+      <div class="memory-card" id="mem-toddler" onclick="openPlayer('toddler')">
+        <div class="memory-card-placeholder" style="background:linear-gradient(135deg,#001a2d,#003d5c);" id="mem-toddler-thumb">
+          <div class="memory-card-icon">🐣</div>
+          <div class="memory-card-label">Tap to add your video</div>
+        </div>
+        <button class="memory-card-upload" onclick="event.stopPropagation();openUploadModal('toddler')">+ ADD</button>
+        <div class="memory-card-footer">
+          <div class="memory-card-title">Chapter 2: Toddler</div>
+          <div class="memory-card-sub">Learning to walk & talk</div>
+        </div>
+      </div>
+
+      <div class="memory-card" id="mem-kid" onclick="openPlayer('kid')">
+        <div class="memory-card-placeholder" style="background:linear-gradient(135deg,#001a0d,#004d1a);" id="mem-kid-thumb">
+          <div class="memory-card-icon">🧒</div>
+          <div class="memory-card-label">Tap to add your video</div>
+        </div>
+        <button class="memory-card-upload" onclick="event.stopPropagation();openUploadModal('kid')">+ ADD</button>
+        <div class="memory-card-footer">
+          <div class="memory-card-title">Chapter 3: Childhood</div>
+          <div class="memory-card-sub">Adventures & play</div>
+        </div>
+      </div>
+
+      <div class="memory-card" id="mem-teen" onclick="openPlayer('teen')">
+        <div class="memory-card-placeholder" style="background:linear-gradient(135deg,#1a001a,#4d004d);" id="mem-teen-thumb">
+          <div class="memory-card-icon">🧑</div>
+          <div class="memory-card-label">Tap to add your video</div>
+        </div>
+        <button class="memory-card-upload" onclick="event.stopPropagation();openUploadModal('teen')">+ ADD</button>
+        <div class="memory-card-footer">
+          <div class="memory-card-title">Chapter 4: Today</div>
+          <div class="memory-card-sub">Me and You</div>
+        </div>
+      </div>
+
+      <div class="memory-card" id="mem-adult" onclick="openPlayer('adult')">
+        <div class="memory-card-placeholder" style="background:linear-gradient(135deg,#0a0a0a,#1a1a2e);" id="mem-adult-thumb">
+          <div class="memory-card-icon">🧑‍💼</div>
+          <div class="memory-card-label">Tap to add your video</div>
+        </div>
+        <button class="memory-card-upload" onclick="event.stopPropagation();openUploadModal('adult')">+ ADD</button>
+        <div class="memory-card-footer">
+          <div class="memory-card-title">Chapter 5: Your journey</div>
+          <div class="memory-card-sub">My mama growing</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Continue Watching (filler movies) -->
+  <div class="row">
+    <div class="row-title">Continue Watching</div>
+    <div class="row-scroll" id="row-continue"></div>
+  </div>
+
+  <!-- Trending Now -->
+  <div class="row">
+    <div class="row-title">Trending Now</div>
+    <div class="row-scroll" id="row-trending"></div>
+  </div>
+
+  <!-- Top Picks for You -->
+  <div class="row">
+    <div class="row-title">Top Picks for Mom</div>
+    <div class="row-scroll" id="row-picks"></div>
+  </div>
+
+  <!-- Action & Adventure -->
+  <div class="row">
+    <div class="row-title">Action & Adventure</div>
+    <div class="row-scroll" id="row-action"></div>
+  </div>
+
+  <!-- Dramas -->
+  <div class="row">
+    <div class="row-title">Heartfelt Dramas</div>
+    <div class="row-scroll" id="row-drama"></div>
+  </div>
+
+  <!-- Romantic -->
+  <div class="row">
+    <div class="row-title">Romance & Feel-Good</div>
+    <div class="row-scroll" id="row-romance"></div>
+  </div>
+
+  <!-- Comedies -->
+  <div class="row">
+    <div class="row-title">Comedies</div>
+    <div class="row-scroll" id="row-comedy"></div>
+  </div>
+
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeUploadModal()">✕</button>
+    <div class="modal-title" id="modal-chapter-title">Upload Chapter</div>
+    <div class="modal-sub" id="modal-chapter-sub">Add your video or photo to this chapter</div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept="video/*,image/*" onchange="handleFileSelect(event)">
+      <div class="upload-zone-icon">🎬</div>
+      <p><strong>Click to browse</strong> or drag & drop here</p>
+      <p>Supports MP4, MOV, WebM, JPG, PNG</p>
+    </div>
+    <div class="modal-preview" id="modal-preview">
+      <video id="preview-video" controls style="width:100%;"></video>
+      <img id="preview-img" style="width:100%;display:none;" alt="preview">
+    </div>
+    <button class="modal-btn" id="save-btn" onclick="saveMedia()" disabled>Save to My Story ❤️</button>
+  </div>
+</div>
+
+<!-- Video Player -->
+<div class="player-overlay" id="player-overlay">
+  <button class="player-close" onclick="closePlayer()">✕</button>
+  <div class="player-title" id="player-title">Chapter</div>
+  <div id="player-content" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+    <div class="player-empty">
+      <div class="player-empty-big">🎬</div>
+      <div class="player-empty-text">No video uploaded yet for this chapter.</div>
+      <button class="player-upload-btn" id="player-upload-btn">Upload a Video</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Movie data with TMDB-style placeholder colors ──
+const movies = [
+  {title:"Inception",year:2010,match:97,genre:"sci-fi",bg:"#1a1a2e",emoji:"🌀"},
+  {title:"The Dark Knight",year:2008,match:99,genre:"action",bg:"#0a0a1a",emoji:"🦇"},
+  {title:"Interstellar",year:2014,match:95,genre:"sci-fi",bg:"#0d1b2a",emoji:"🪐"},
+  {title:"Forrest Gump",year:1994,match:98,genre:"drama",bg:"#1a2e1a",emoji:"🪶"},
+  {title:"The Shawshank Redemption",year:1994,match:99,genre:"drama",bg:"#1a1200",emoji:"🔓"},
+  {title:"Titanic",year:1997,match:94,genre:"romance",bg:"#001a2d",emoji:"🚢"},
+  {title:"The Lion King",year:1994,match:96,genre:"drama",bg:"#2d1a00",emoji:"🦁"},
+  {title:"Schindler's List",year:1993,match:99,genre:"drama",bg:"#0a0a0a",emoji:"📃"},
+  {title:"Gladiator",year:2000,match:93,genre:"action",bg:"#2d1a0a",emoji:"⚔️"},
+  {title:"The Notebook",year:2004,match:91,genre:"romance",bg:"#1a0d2e",emoji:"📔"},
+  {title:"Pride & Prejudice",year:2005,match:96,genre:"romance",bg:"#1a2d1a",emoji:"🌹"},
+  {title:"Home Alone",year:1990,match:94,genre:"comedy",bg:"#2d2500",emoji:"🏠"},
+  {title:"Mrs. Doubtfire",year:1993,match:92,genre:"comedy",bg:"#2d1500",emoji:"👗"},
+  {title:"The Pursuit of Happyness",year:2006,match:97,genre:"drama",bg:"#001a10",emoji:"💼"},
+  {title:"Good Will Hunting",year:1997,match:96,genre:"drama",bg:"#1a1a00",emoji:"📐"},
+  {title:"Dirty Dancing",year:1987,match:90,genre:"romance",bg:"#2d0a1a",emoji:"💃"},
+  {title:"Mamma Mia!",year:2008,match:88,genre:"comedy",bg:"#002d2d",emoji:"🎵"},
+  {title:"Hitch",year:2005,match:89,genre:"romance",bg:"#1a0a2d",emoji:"💘"},
+  {title:"The Princess Diaries",year:2001,match:88,genre:"comedy",bg:"#2d1a2d",emoji:"👑"},
+  {title:"Brave",year:2012,match:91,genre:"drama",bg:"#1a2d0a",emoji:"🏹"},
+  {title:"Coco",year:2017,match:98,genre:"drama",bg:"#2d0a0a",emoji:"🎸"},
+  {title:"Up",year:2009,match:99,genre:"drama",bg:"#001a2d",emoji:"🎈"},
+  {title:"Jumanji",year:2017,match:90,genre:"action",bg:"#1a2d00",emoji:"🌿"},
+  {title:"Speed",year:1994,match:89,genre:"action",bg:"#2d1a00",emoji:"🚌"},
+  {title:"Top Gun",year:2022,match:96,genre:"action",bg:"#001a2d",emoji:"✈️"},
+  {title:"Legally Blonde",year:2001,match:91,genre:"comedy",bg:"#2d1a1a",emoji:"💅"},
+  {title:"Mean Girls",year:2004,match:87,genre:"comedy",bg:"#2d001a",emoji:"💋"},
+  {title:"When Harry Met Sally",year:1989,match:95,genre:"romance",bg:"#1a1a00",emoji:"☕"},
+  {title:"Notting Hill",year:1999,match:92,genre:"romance",bg:"#001a00",emoji:"🌸"},
+  {title:"You've Got Mail",year:1998,match:90,genre:"romance",bg:"#1a001a",emoji:"💌"},
+  {title:"Sleepless in Seattle",year:1993,match:91,genre:"romance",bg:"#00001a",emoji:"🌃"},
+  {title:"Erin Brockovich",year:2000,match:93,genre:"drama",bg:"#1a0a00",emoji:"⚖️"},
+  {title:"Hidden Figures",year:2016,match:97,genre:"drama",bg:"#000a1a",emoji:"🚀"},
+  {title:"Mulan",year:1998,match:95,genre:"action",bg:"#1a0000",emoji:"🐉"},
+  {title:"Moana",year:2016,match:96,genre:"drama",bg:"#002020",emoji:"🌊"},
+];
+
+const rowConfig = {
+  "row-continue": movies.slice(0,8),
+  "row-trending": movies.slice(8,16),
+  "row-picks": movies.slice(16,24),
+  "row-action": movies.filter(m=>m.genre==="action"),
+  "row-drama": movies.filter(m=>m.genre==="drama").slice(0,8),
+  "row-romance": movies.filter(m=>m.genre==="romance"),
+  "row-comedy": movies.filter(m=>m.genre==="comedy"),
+};
+
+function buildCard(m){
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `
+    <div class="card-thumb-placeholder" style="background:${m.bg};">
+      <span style="font-size:28px;display:block;margin-bottom:4px;">${m.emoji}</span>
+      ${m.title}
+    </div>
+    <div class="card-overlay"></div>
+    <div class="card-info">
+      <div class="card-title">${m.title}</div>
+      <div class="card-actions">
+        <button class="card-btn" title="Play">▶</button>
+        <button class="card-btn" title="Add">+</button>
+        <button class="card-btn" title="Like">👍</button>
+        <span class="card-match">${m.match}% Match</span>
+      </div>
+    </div>`;
+  return d;
+}
+
+Object.entries(rowConfig).forEach(([id,list])=>{
+  const el = document.getElementById(id);
+  if(el) list.forEach(m=>el.appendChild(buildCard(m)));
+});
+
+// ── Memory / upload state ──
+const chapters = {
+  infant: {
+    title:"Chapter 1: Infant",
+    sub:"Your very first days ❤️",
+    emoji:"👶",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'infant.mp4'
+  },
+
+  toddler:{
+    title:"Chapter 2: Toddler",
+    sub:"Learning to walk & talk 🐣",
+    emoji:"🐣",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'toddler.mp4'
+  },
+
+  kid:{
+    title:"Chapter 3: Childhood",
+    sub:"Adventures & play 🧒",
+    emoji:"🧒",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'kid.mp4'
+  },
+
+  teen:{
+    title:"Chapter 4: Teen Years",
+    sub:"Growing up together 🧑",
+    emoji:"🧑",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'teen.mp4'
+  },
+
+  adult:{
+    title:"Chapter 5: Today",
+    sub:"The person you made 🧑‍💼",
+    emoji:"🧑‍💼",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'adult.mp4'
+  },
+
+  featured:{
+    title:"Featured Story",
+    sub:"Our complete story",
+    emoji:"🎬",
+    mediaDataURL:null,
+    mediaType:'video',
+    src:'infant.mp4'
+  },
+};
+
+// Pre-load video thumbnails from videos/ folder
+function initVideoThumbnails(){
+  ['infant','toddler','kid','teen','adult'].forEach(key => {
+    const c = chapters[key];
+    const thumbEl = document.getElementById(`mem-${key}-thumb`);
+    if(!thumbEl) return;
+
+    const v = document.createElement('video');
+    v.src = c.src;
+    v.muted = true;
+    v.autoplay = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+    v.onerror = () => { /* file not found — keep placeholder */ };
+    thumbEl.innerHTML = '';
+    thumbEl.appendChild(v);
+    thumbEl.style.padding = '0';
+  });
+}
+document.addEventListener('DOMContentLoaded', initVideoThumbnails);
+
+let currentChapter = null;
+let selectedFile = null;
+
+function openUploadModal(chapter){
+  currentChapter = chapter;
+  selectedFile = null;
+  const c = chapters[chapter];
+  document.getElementById('modal-chapter-title').textContent = `Upload: ${c.title}`;
+  document.getElementById('modal-chapter-sub').textContent = c.sub;
+  document.getElementById('save-btn').disabled = true;
+  document.getElementById('modal-preview').style.display = 'none';
+  document.getElementById('preview-video').src = '';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('preview-video').style.display = 'block';
+  document.getElementById('file-input').value = '';
+  document.getElementById('upload-modal').classList.add('open');
+}
+function closeUploadModal(){
+  document.getElementById('upload-modal').classList.remove('open');
+  currentChapter = null;
+}
+
+function handleFileSelect(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  selectedFile = f;
+  const isVideo = f.type.startsWith('video/');
+  const preview = document.getElementById('modal-preview');
+  const vid = document.getElementById('preview-video');
+  const img = document.getElementById('preview-img');
+  preview.style.display = 'block';
+
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const dataURL = ev.target.result;
+    if(isVideo){
+      vid.src = dataURL;
+      vid.style.display = 'block';
+      img.style.display = 'none';
+    } else {
+      img.src = dataURL;
+      img.style.display = 'block';
+      vid.style.display = 'none';
+    }
+  };
+  reader.readAsDataURL(f);
+  document.getElementById('save-btn').disabled = false;
+}
+
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('dragover');});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if(f){
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    document.getElementById('file-input').files = dt.files;
+    handleFileSelect({target:{files:[f]}});
+  }
+});
+
+function saveMedia(){
+  if(!selectedFile || !currentChapter) return;
+  const c = chapters[currentChapter];
+  const isVideo = selectedFile.type.startsWith('video/');
+  c.mediaType = isVideo ? 'video' : 'image';
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const dataURL = e.target.result; // base64 data URL — works on file:// with no server
+    c.mediaDataURL = dataURL;
+
+    // Update thumbnail card
+    const thumbEl = document.getElementById(`mem-${currentChapter}-thumb`);
+    if(thumbEl){
+      if(isVideo){
+        const v = document.createElement('video');
+        v.src = dataURL;
+        v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+        v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+        thumbEl.innerHTML = '';
+        thumbEl.appendChild(v);
+      } else {
+        thumbEl.innerHTML = `<img src="${dataURL}" style="width:100%;height:100%;object-fit:cover;" alt="${c.title}">`;
+      }
+      thumbEl.style.padding = '0';
+    }
+    closeUploadModal();
+    showToast(`✅ "${c.title}" saved to your story!`);
+  };
+  reader.readAsDataURL(selectedFile);
+}
+
+let playerChapter = null;
+function openPlayer(chapter){
+  playerChapter = chapter;
+  const c = chapters[chapter];
+
+  document.getElementById('player-title').textContent = c.title;
+
+  const content = document.getElementById('player-content');
+
+  content.style.width = '100vw';
+  content.style.height = '100vh';
+  content.style.background = 'black';
+  content.style.display = 'flex';
+  content.style.alignItems = 'center';
+  content.style.justifyContent = 'center';
+  content.style.overflow = 'hidden';
+
+  content.innerHTML = '';
+
+  const videoSrc = c.mediaDataURL || (c.src || null);
+
+  if(videoSrc && c.mediaType === 'video'){
+
+    const vid = document.createElement('video');
+
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+
+    vid.style.width = '100%';
+    vid.style.height = '100%';
+    vid.style.objectFit = 'contain';
+    vid.style.background = 'black';
+
+    content.appendChild(vid);
+
+    vid.src = videoSrc;
+
+    vid.load();
+
+    setTimeout(()=>{
+      vid.play().catch(()=>{});
+    },100);
+
+  } else if(videoSrc && c.mediaType === 'image') {
+
+    const img = document.createElement('img');
+
+    img.src = videoSrc;
+
+    img.style.width = '100vw';
+    img.style.height = '100vh';
+    img.style.objectFit = 'cover';
+
+    content.appendChild(img);
+
+  } else {
+
+    content.innerHTML = `
+      <div class="player-empty">
+        <div class="player-empty-big">${c.emoji}</div>
+        <div class="player-empty-text">"${c.title}" — no video found.</div>
+        <button class="player-upload-btn" onclick="closePlayer();openUploadModal('${chapter}')">
+          + Add Your Video
+        </button>
+      </div>
+    `;
+  }
+
+  document.getElementById('player-overlay').classList.add('open');
+
+  document.body.style.overflow = 'hidden';
+}
+function closePlayer(){
+  const content = document.getElementById('player-content');
+  const vid = content.querySelector('video');
+  if(vid){
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load(); // fully release the media resource
+  }
+  document.getElementById('player-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('player-overlay').addEventListener('keydown',e=>{if(e.key==='Escape') closePlayer();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();closeUploadModal();}});
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── INTRO SEQUENCE ──
+function skipIntro(){
+  finishIntro();
+}
+
+function finishIntro(){
+  const intro = document.getElementById('intro');
+  const main = document.getElementById('main-content');
+  intro.classList.add('fade-out');
+  document.body.classList.add('intro-done');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    main.classList.add('visible');
+  }, 900);
+}
+
+// Sequence: bars draw → diagonal → ribbon sweep → glow → tagline → wait → fade out
+window.addEventListener('load', ()=>{
+  const ribbon = document.getElementById('n-ribbon');
+  const logo   = document.getElementById('n-logo');
+
+  // 1. After bars + diagonal finish (≈ 0.9s), do ribbon sweep
+  setTimeout(()=>{
+    ribbon.classList.add('sweep');
+  }, 900);
+
+  // 2. Right after ribbon, glow the logo
+  setTimeout(()=>{
+    logo.classList.add('glow');
+  }, 1100);
+
+  // 3. Play the iconic "tudum" using Web Audio API
+  setTimeout(()=>{
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Low thud
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.connect(gain1); gain1.connect(ctx.destination);
+      osc1.frequency.setValueAtTime(55, ctx.currentTime);
+      osc1.frequency.exponentialRampToValueAtTime(28, ctx.currentTime + 0.35);
+      gain1.gain.setValueAtTime(0.6, ctx.currentTime);
+      gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc1.start(); osc1.stop(ctx.currentTime + 0.5);
+
+      // High dum
+      setTimeout(()=>{
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.connect(gain2); gain2.connect(ctx.destination);
+        osc2.frequency.setValueAtTime(220, ctx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.4);
+        gain2.gain.setValueAtTime(0.5, ctx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc2.start(); osc2.stop(ctx.currentTime + 0.6);
+      }, 180);
+    }catch(e){}
+  }, 950);
+
+  // 4. Auto-finish after full sequence (3.2s)
+  setTimeout(()=>{
+    finishIntro();
+  }, 3800);
+});
+</script>
+
+</div><!-- /main-content -->
+</body>
+</html>
